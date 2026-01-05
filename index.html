@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Machine Failure Prediction</title>
+  <link rel="stylesheet" href="styles.css">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Machine Failure Prediction</title>
+  <link rel="stylesheet" href="styles.css">
+<head>
+</head>
+</head>
+<body>
+
+<div class="app">
+  <header class="app-header">
+    <h1>Machine Failure Predictor</h1>
+    <p class="subtitle">Quickly estimate failure probability from sensor inputs</p>
+  </header>
+
+  <main class="card">
+    <div class="form-grid">
+      <label for="type">Type</label>
+      <input id="type" value="M">
+
+      <label for="air">Air Temp (K)</label>
+      <input id="air" value="300" type="number">
+
+      <label for="process">Process Temp (K)</label>
+      <input id="process" value="310" type="number">
+
+      <label for="rpm">RPM</label>
+      <input id="rpm" value="1500" type="number">
+
+      <label for="torque">Torque (Nm)</label>
+      <input id="torque" value="40" type="number">
+
+      <label for="wear">Tool Wear (min)</label>
+      <input id="wear" value="120" type="number">
+    </div>
+
+    <div class="actions">
+      <button class="btn" onclick="predict()">Predict</button>
+      <div id="result" class="result" aria-live="polite"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+async function predict() {
+  const payload = {
+    Type: document.getElementById("type").value,
+    Air_temperature_K: Number(document.getElementById("air").value),
+    Process_temperature_K: Number(document.getElementById("process").value),
+    Rotational_speed_rpm: Number(document.getElementById("rpm").value),
+    Torque_Nm: Number(document.getElementById("torque").value),
+    Tool_wear_min: Number(document.getElementById("wear").value)
+  };
+
+  const resultEl = document.getElementById('result');
+  resultEl.textContent = 'Loading...';
+
+  try {
+    const response = await fetch('http://127.0.0.1:8000/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) throw new Error('Network response was not ok');
+    const data = await response.json();
+
+    resultEl.innerHTML = `<strong>Prediction:</strong> ${data.prediction} &nbsp; <strong>Probability:</strong> ${data.failure_probability}`;
+  } catch (error) {
+    resultEl.textContent = 'Server not reachable. Is FastAPI running?';
+    console.error(error);
+  }
+}
+</script>
+
+</body>
+</html>
